@@ -191,7 +191,8 @@ class CreateWish extends Component {
         withCredentials: true,
         data: formData,
         config: { headers: {'Content-Type': 'multipart/form-data' }}
-      }).then( () => {
+      }).then( response => {
+            if (response instanceof Error) return
             this.setState({
               wish: wish,
             })
