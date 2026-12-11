@@ -42,7 +42,8 @@ const DetailedChild = props => {
       data: formData,
       config: { headers: { 'Content-Type': 'multipart/form-data' } }
     })
-      .then(() => {
+      .then(response => {
+        if (response instanceof Error) return
         props.history.push('/dashboard', { role: role })
       })
       .catch(function(error) {
