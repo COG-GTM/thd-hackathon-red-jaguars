@@ -188,9 +188,11 @@ class CreateWish extends Component {
       Axios({
         url: 'http://localhost:3002/wish/create',
         method: 'POST',
+        withCredentials: true,
         data: formData,
         config: { headers: {'Content-Type': 'multipart/form-data' }}
-      }).then( () => {
+      }).then( response => {
+            if (response instanceof Error) return
             this.setState({
               wish: wish,
             })

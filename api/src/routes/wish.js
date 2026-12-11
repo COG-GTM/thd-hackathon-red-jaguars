@@ -32,6 +32,14 @@ let ChildWish = mongoose.Schema({
 
 let Wish = mongoose.model('Wish', ChildWish, 'wish')
 
+router.use(function(req, res, next) {
+  if (!req.isAuthenticated()) {
+    return res.status(401).send({ message: "Authentication required" })
+  }
+  req.wishScope = req.user.role === 'admin' ? {} : { userId: String(req.user._id) }
+  next()
+})
+
 
 router.post('/create', upload.single('photo'),function(req, res, next) {
   console.log('creating wish')
@@ -47,7 +55,7 @@ router.post('/create', upload.single('photo'),function(req, res, next) {
       console.log("The file was saved!");
     });
   }
-  const { age, firstName, homeTown, wishType, gender, wishDate, illness, wishDetail, orgId, userId, audio, photo, video } = req.body
+  const { age, firstName, homeTown, wishType, gender, wishDate, illness, wishDetail, orgId, audio, photo, video } = req.body
   let newWish = new Wish({
     firstName: firstName,
     age: age,
@@ -58,7 +66,7 @@ router.post('/create', upload.single('photo'),function(req, res, next) {
     illness: illness,
     wishDetail: wishDetail,
     orgId: orgId,
-    userId: userId,
+    userId: String(req.user._id),
     audio: audio,
     video: video,
     photoURL: req.file ? fileName : ""
@@ -106,7 +114,7 @@ router.post('/create', upload.single('photo'),function(req, res, next) {
 
 router.get('/findAll', function(req, res, next) {
   console.log('fetching wishes')
-  Wish.find()
+  Wish.find(req.wishScope)
     .then(wishes => {
       console.log("fetched")
       res.send(wishes);
@@ -121,7 +129,7 @@ router.get('/findAll', function(req, res, next) {
 router.get('/findOneById/:id', function(req, res) {
   console.log('finding one by ID', req.params.id)
   let id = req.params.id;
-  Wish.findOne({_id: id })
+  Wish.findOne({ ...req.wishScope, _id: id })
     .then(wish => {
       if(!wish) {
         return res.status(404).send({
@@ -144,7 +152,7 @@ router.get('/findOneById/:id', function(req, res) {
 router.delete('/delete/:id', function(req, res) {
   console.log('Deleting a wish by Id');
   let id = req.params.id;
-  Wish.findOneAndRemove({_id: id})
+  Wish.findOneAndRemove({ ...req.wishScope, _id: id })
     .then(wish => {
       if(!wish) {
         return res.status(404).send({
@@ -186,7 +194,7 @@ router.put('/update/:id',upload.single('sponsorLogo'), function(req, res) {
     });
   }
   
-  Wish.findOneAndUpdate({_id: id }, { $set:{
+  Wish.findOneAndUpdate({ ...req.wishScope, _id: id }, { $set:{
     orgId: req.body.orgId,
     audio: req.body.audio,
     video: req.body.video,

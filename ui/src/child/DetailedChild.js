@@ -38,10 +38,12 @@ const DetailedChild = props => {
     Axios({
       url: url,
       method: 'PUT',
+      withCredentials: true,
       data: formData,
       config: { headers: { 'Content-Type': 'multipart/form-data' } }
     })
-      .then(() => {
+      .then(response => {
+        if (response instanceof Error) return
         props.history.push('/dashboard', { role: role })
       })
       .catch(function(error) {
