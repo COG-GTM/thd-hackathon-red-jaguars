@@ -44,7 +44,7 @@ const Dashboard = props => {
 
   useEffect(() => {
     setIsLoading(true)
-    Axios.get(`http://localhost:3002/wish/findAll`, {})
+    Axios.get(`http://localhost:3002/wish/findAll`, { withCredentials: true })
       .then(response => {
         let wholeData=response.data.sort((x,y)=>x.wishDate.slice(-4)>y.wishDate.slice(-4) ? 1 : -1);
         let listOfYears= [...(new Set(wholeData.map(x=>x.wishDate.slice(-4))))];
@@ -71,7 +71,7 @@ const Dashboard = props => {
     
     setApiData(filteredData.sort((x,y)=>x.wishDate.slice(-4)>y.wishDate.slice(-4) ? 1 : -1))
       setFilterData(filteredData.sort((x,y)=>x.wishDate.slice(-4)>y.wishDate.slice(-4) ? 1 : -1))
-    Axios.delete(`http://localhost:3002/wish/delete/${id}`)
+    Axios.delete(`http://localhost:3002/wish/delete/${id}`, { withCredentials: true })
       .then(res => {
 
       })

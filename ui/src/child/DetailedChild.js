@@ -38,6 +38,7 @@ const DetailedChild = props => {
     Axios({
       url: url,
       method: 'PUT',
+      withCredentials: true,
       data: formData,
       config: { headers: { 'Content-Type': 'multipart/form-data' } }
     })
